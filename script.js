@@ -404,8 +404,8 @@
   const QUIZ = [
     {
       q: "A tsunami passes under a ship in the open ocean, where the water is about 4,000 m deep. What does the crew most likely notice?",
-      options: ["A wall of water rising over the deck", "Almost nothing", "The ship is pulled down toward the seafloor"],
-      answer: 1,
+      options: ["Almost nothing", "A wall of water rising over the deck", "The ship is pulled down toward the seafloor"],
+      answer: 0,
       why: "In the deep ocean a tsunami has a very long wavelength and a small amplitude, so it does not affect ships. Its energy is spread through the whole water column, from the surface to the seafloor.",
     },
     {
@@ -424,24 +424,25 @@
       q: "A friend says: “A tsunami gets taller near the coast because the shallow seafloor gives it extra energy.” Is that right?",
       options: [
         "Yes, the seafloor pushes energy into the wave",
-        "No, energy is conserved; the same energy is packed into less water, so the height builds up",
         "No, the tsunami loses all of its energy in the deep ocean",
+        "No, energy is conserved; the same energy is packed into less water, so the height builds up",
       ],
-      answer: 1,
+      answer: 2,
       why: "As the tsunami slows in shallow water, its energy is conserved but squeezed into a shorter, shallower wave. The water has nowhere to go but up, so the amplitude builds up.",
     },
     {
       q: "An earthquake, a submarine landslide, and a volcanic eruption can all start a tsunami. What do they have in common?",
       options: [
-        "They all heat the water",
         "They all suddenly displace a large volume of seawater",
+        "They all heat the water",
         "They all happen only near the coast",
       ],
-      answer: 1,
+      answer: 0,
       why: "Each one causes a sudden change in the seafloor or pushes into the water, which moves the whole water column above it. That displaced water is what starts the wave.",
     },
   ];
 
+  const LETTERS = ["A", "B", "C", "D"];
   const quizList = $("quiz-list");
   const quizScore = $("quiz-score");
   const quizReset = $("quiz-reset");
@@ -472,7 +473,10 @@
         const b = document.createElement("button");
         b.type = "button";
         b.className = "quiz-opt";
-        b.textContent = text;
+        const letter = document.createElement("span");
+        letter.className = "quiz-letter";
+        letter.textContent = `${LETTERS[oi]}.`;
+        b.append(letter, ` ${text}`);
         b.addEventListener("click", () => {
           const right = oi === item.answer;
           opts.querySelectorAll("button").forEach((o, k) => {
@@ -480,7 +484,7 @@
             if (k === item.answer) o.classList.add("is-right");
           });
           if (!right) b.classList.add("is-wrong");
-          fb.innerHTML = `<b>${right ? "Correct." : "Not quite."}</b> `;
+          fb.innerHTML = `<b>${right ? "Correct." : `Not quite. The answer is ${LETTERS[item.answer]}.`}</b> `;
           fb.append(item.why);
           quizAnswered++;
           if (right) quizCorrect++;
