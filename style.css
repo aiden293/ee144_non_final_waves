@@ -158,8 +158,40 @@ i { font-style: italic; }
 .cmp-table thead th { font-weight: 600; }
 .cmp-table tbody th { font-weight: 400; font-style: italic; color: var(--ink-soft); }
 
+.chain { max-width: 760px; margin: 0 0 2rem; }
+.chain-title { font-weight: 600; margin: 0 0 0.6rem; }
+.chain ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem 0; }
+.chain li { display: block; font-size: 0.95rem; }
+.chain li:not(:last-child)::after { content: "\2192"; margin: 0 0.6rem; color: var(--red); }
+@media (max-width: 640px) {
+  .chain ol { flex-direction: column; }
+  .chain li:not(:last-child)::after { content: "\2193"; margin: 0 0 0 0.5rem; }
+}
+.cmp-table td:last-child { color: var(--ink-soft); font-size: 0.92rem; }
+@media (max-width: 640px) { .cmp-table { display: block; overflow-x: auto; } }
+
 .answer { border: 1px solid var(--ink); padding: 1rem 1.3rem; background: #fbf9f4; max-width: 760px; }
 .answer p { margin: 0; max-width: none; }
+
+/* ---------- knowledge check ---------- */
+.quiz { list-style: decimal; padding-left: 1.4rem; max-width: 760px; margin: 1.5rem 0 0; }
+.quiz-item { border-top: 1px solid var(--rule); padding: 1rem 0 0.4rem; }
+.quiz-q { margin: 0 0 0.7rem; }
+.quiz-opts { display: flex; flex-direction: column; gap: 0.4rem; align-items: flex-start; }
+.quiz-opt {
+  font: inherit; font-size: 0.95rem; text-align: left; color: var(--ink);
+  background: transparent; border: 1px solid var(--rule); border-radius: 2px;
+  padding: 0.45em 0.9em; cursor: pointer; min-height: 40px;
+}
+.quiz-opt:hover:not(:disabled) { background: var(--paper-2); border-color: var(--ink); }
+.quiz-opt:disabled { cursor: default; color: var(--ink-soft); }
+.quiz-opt.is-right { border-color: var(--ok); color: var(--ok); font-weight: 600; }
+.quiz-opt.is-right::before { content: "\2713  "; }
+.quiz-opt.is-wrong { border-color: var(--red); color: var(--red); text-decoration: line-through; }
+.quiz-fb { font-size: 0.92rem; color: var(--ink-soft); margin: 0.6rem 0 0; }
+.quiz-fb:empty { display: none; }
+.quiz-score { font-weight: 600; margin: 1.2rem 0 0.6rem; }
+.quiz-score:empty { display: none; }
 
 /* ---------- glossary ---------- */
 .glossary { border-top: 1px solid var(--ink); max-width: 760px; }

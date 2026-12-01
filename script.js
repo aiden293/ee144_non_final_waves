@@ -361,7 +361,7 @@
       el("path", { d: line + ` L400 160 L0 160Z`, fill: "#d9e6ef" }),
       el("line", { x1: 0, y1: c.sea, x2: 400, y2: c.sea, stroke: "#5b564d", "stroke-dasharray": "2 4" }),
       el("rect", { x: -2, y: c.floor, width: 404, height: 170 - c.floor, fill: "url(#hatch)", stroke: "#1f1d1a", "stroke-width": 1.2 }),
-      el("path", { d: line, fill: "none", stroke: "#1f4e79", "stroke-width": 2 })
+      el("path", { d: line, fill: "none", stroke: c.color, "stroke-width": 2, "stroke-dasharray": c.dash })
     );
     const t = el("text", { x: 10, y: c.floor - 8, fill: "#1f1d1a", "font-size": 13, "font-style": "italic", "font-family": "Georgia, serif" });
     t.textContent = key === "deep" ? "deep water" : "shallow water";
@@ -397,6 +397,106 @@
       overlayFig.hidden = !overlay;
     })
   );
+
+  /* =========================================================
+     Knowledge check
+     ========================================================= */
+  const QUIZ = [
+    {
+      q: "A tsunami passes under a ship in the open ocean, where the water is about 4,000 m deep. What does the crew most likely notice?",
+      options: ["A wall of water rising over the deck", "Almost nothing", "The ship is pulled down toward the seafloor"],
+      answer: 1,
+      why: "In the deep ocean a tsunami has a very long wavelength and a small amplitude, so it does not affect ships. Its energy is spread through the whole water column, from the surface to the seafloor.",
+    },
+    {
+      q: "A tsunami has a wavelength of 213 km and travels over water 4,000 m deep. What kind of wave is it there?",
+      options: ["Deep-water wave", "Transitional wave", "Shallow-water wave"],
+      answer: 2,
+      why: "A wave is a shallow-water wave when d ≤ L/20. Here L/20 = 213 km / 20 ≈ 10.7 km, and 4 km is much less than that. Even the deep ocean is “shallow” for a tsunami.",
+    },
+    {
+      q: "In deep water a tsunami has L ≈ 213 km and S ≈ 713 km/h. Near shore it has L ≈ 10.6 km and S ≈ 36 km/h. Using S = L / T, what happens to the period T?",
+      options: ["T gets much shorter near shore", "T stays about the same, roughly 18 minutes", "T gets much longer near shore"],
+      answer: 1,
+      why: "T = L / S. Deep water: 213 / 713 ≈ 0.30 h ≈ 18 min. Near shore: 10.6 / 36 ≈ 0.29 h ≈ 18 min. Speed and wavelength both drop, but the period stays the same.",
+    },
+    {
+      q: "A friend says: “A tsunami gets taller near the coast because the shallow seafloor gives it extra energy.” Is that right?",
+      options: [
+        "Yes, the seafloor pushes energy into the wave",
+        "No, energy is conserved; the same energy is packed into less water, so the height builds up",
+        "No, the tsunami loses all of its energy in the deep ocean",
+      ],
+      answer: 1,
+      why: "As the tsunami slows in shallow water, its energy is conserved but squeezed into a shorter, shallower wave. The water has nowhere to go but up, so the amplitude builds up.",
+    },
+    {
+      q: "An earthquake, a submarine landslide, and a volcanic eruption can all start a tsunami. What do they have in common?",
+      options: [
+        "They all heat the water",
+        "They all suddenly displace a large volume of seawater",
+        "They all happen only near the coast",
+      ],
+      answer: 1,
+      why: "Each one causes a sudden change in the seafloor or pushes into the water, which moves the whole water column above it. That displaced water is what starts the wave.",
+    },
+  ];
+
+  const quizList = $("quiz-list");
+  const quizScore = $("quiz-score");
+  const quizReset = $("quiz-reset");
+  let quizAnswered = 0;
+  let quizCorrect = 0;
+
+  function buildQuiz() {
+    quizList.textContent = "";
+    quizAnswered = 0;
+    quizCorrect = 0;
+    quizScore.textContent = "";
+    quizReset.hidden = true;
+    QUIZ.forEach((item, qi) => {
+      const li = document.createElement("li");
+      li.className = "quiz-item";
+      const p = document.createElement("p");
+      p.className = "quiz-q";
+      p.id = `quiz-q${qi}`;
+      p.textContent = item.q;
+      const opts = document.createElement("div");
+      opts.className = "quiz-opts";
+      opts.setAttribute("role", "group");
+      opts.setAttribute("aria-labelledby", p.id);
+      const fb = document.createElement("p");
+      fb.className = "quiz-fb";
+      fb.setAttribute("aria-live", "polite");
+      item.options.forEach((text, oi) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "quiz-opt";
+        b.textContent = text;
+        b.addEventListener("click", () => {
+          const right = oi === item.answer;
+          opts.querySelectorAll("button").forEach((o, k) => {
+            o.disabled = true;
+            if (k === item.answer) o.classList.add("is-right");
+          });
+          if (!right) b.classList.add("is-wrong");
+          fb.innerHTML = `<b>${right ? "Correct." : "Not quite."}</b> `;
+          fb.append(item.why);
+          quizAnswered++;
+          if (right) quizCorrect++;
+          if (quizAnswered === QUIZ.length) {
+            quizScore.textContent = `You got ${quizCorrect} of ${QUIZ.length}.`;
+            quizReset.hidden = false;
+          }
+        });
+        opts.append(b);
+      });
+      li.append(p, opts, fb);
+      quizList.append(li);
+    });
+  }
+  quizReset.addEventListener("click", buildQuiz);
+  buildQuiz();
 
   /* =========================================================
      Init

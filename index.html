@@ -160,30 +160,65 @@
         </figure>
       </div>
 
+      <p class="aside">Figures are not to scale. In the real ocean the deep-water wave is more than 200 km
+        long and far too low to see at this size.</p>
+
       <table class="cmp-table">
-        <caption><span class="fig">Table 1</span> How a tsunami changes on its way to shore</caption>
+        <caption><span class="fig">Table 1</span> How a tsunami changes on its way to shore, and why. Example
+          numbers are from the depth / wavelength / speed table in the Surfing and Tsunamis lecture.</caption>
         <thead>
-          <tr><th scope="col"></th><th scope="col">Deep (open) ocean</th><th scope="col">Near shore</th></tr>
+          <tr><th scope="col"></th><th scope="col">Deep (open) ocean</th><th scope="col">Near shore</th><th scope="col">Why</th></tr>
         </thead>
         <tbody>
-          <tr><th scope="row">Speed</th><td>Fast</td><td>Slows down</td></tr>
-          <tr><th scope="row">Wavelength, <i>L</i></th><td>Very long (more than 200 km)</td><td>Shorter</td></tr>
-          <tr><th scope="row">Height / amplitude</th><td>Small</td><td>Builds up</td></tr>
-          <tr><th scope="row">Steepness, <i>H</i>/<i>L</i></th><td>Very low</td><td>Increases</td></tr>
-          <tr><th scope="row">Classification</th><td>Shallow-water wave (<i>d</i> &le; <i>L</i>/20)</td><td>Shallow-water wave</td></tr>
+          <tr><th scope="row">Water depth, <i>d</i></th><td>About 4,000 m</td><td>About 10 m</td>
+            <td>The seafloor rises toward the coast.</td></tr>
+          <tr><th scope="row">Classification</th><td>Shallow-water wave (<i>d</i> &le; <i>L</i>/20)</td><td>Shallow-water wave</td>
+            <td>Even 4,000 m is shallow next to a 213 km wavelength: 213 km / 20 &asymp; 10.7 km, far deeper than the real ocean.</td></tr>
+          <tr><th scope="row">Speed, <i>S</i></th><td>About 713 km/h (jet speed)</td><td>About 36 km/h</td>
+            <td>A shallow-water wave &ldquo;feels&rdquo; the bottom, so its speed depends on water depth. Less depth, less speed.</td></tr>
+          <tr><th scope="row">Period, <i>T</i></th><td>Set at the source</td><td>Stays the same</td>
+            <td>The seafloor slows the front of the wave while the water behind keeps its speed, so the wave bunches up, but the period does not change.</td></tr>
+          <tr><th scope="row">Wavelength, <i>L</i></th><td>About 213 km</td><td>About 10.6 km</td>
+            <td><i>S</i> = <i>L</i> / <i>T</i>. If <i>S</i> drops and <i>T</i> stays the same, <i>L</i> must shrink.</td></tr>
+          <tr><th scope="row">Wave height, <i>H</i></th><td>Small</td><td>Builds up</td>
+            <td>Energy is conserved, and it is now packed into less water depth, so the amplitude builds up.</td></tr>
+          <tr><th scope="row">Steepness, <i>H</i>/<i>L</i></th><td>Very low</td><td>Increases</td>
+            <td><i>H</i> goes up while <i>L</i> goes down.</td></tr>
+          <tr><th scope="row">What people notice</th><td>A ship barely feels it</td><td>Water surges inland, then pulls back</td>
+            <td>A gentle rise spread over 200 km is invisible; the same energy in a short, tall wave is not.</td></tr>
         </tbody>
       </table>
 
+      <div class="chain" aria-label="Cause and effect chain">
+        <p class="chain-title">One idea explains all of it</p>
+        <ol>
+          <li>Water gets shallower</li>
+          <li>The wave slows down</li>
+          <li>The back of the wave, still in deeper water, catches up with the slower front</li>
+          <li>The wave bunches up: shorter <i>L</i></li>
+          <li>The same energy in less water: taller and steeper</li>
+        </ol>
+      </div>
+
       <div class="answer">
-        <p><b>In short.</b> As the tsunami moves into shallower water it slows down and its wavelength gets
-          shorter. At the same time its height builds up and the wave becomes steeper. A wave with a small
-          amplitude in the open ocean arrives at the coast as tall, steep water.</p>
+        <p><b>In short.</b> A tsunami is dangerous near shore not because it gains energy there, but because
+          the energy it already carries gets squeezed. Slowing down in shallow water shortens the wave, and the
+          same energy packed into less water lifts it into tall, steep water that floods the coast.</p>
       </div>
     </section>
 
-    <!-- 4. VOCABULARY -->
+    <!-- 4. KNOWLEDGE CHECK -->
+    <section id="quiz" class="section">
+      <h2><span class="num">4</span>Check your thinking</h2>
+      <p>Predict first, then check. Each answer explains the idea behind it.</p>
+      <ol class="quiz" id="quiz-list"></ol>
+      <p class="quiz-score" id="quiz-score" aria-live="polite"></p>
+      <button class="btn" id="quiz-reset" type="button" hidden>Try again</button>
+    </section>
+
+    <!-- 5. VOCABULARY -->
     <section id="vocab" class="section">
-      <h2><span class="num">4</span>Glossary</h2>
+      <h2><span class="num">5</span>Glossary</h2>
       <p>The ideas behind the journey. Click a term to open it.</p>
 
       <div class="glossary">
@@ -244,17 +279,17 @@
 
     <!-- 5. SOURCES -->
     <section id="sources" class="section references">
-      <h2>References and limits</h2>
-      <p>All of the science on this page comes from the EE 144 (Fall 2026) class notes:</p>
+      <h2>References</h2>
+      <p>All of the science on this page comes from the EE 144 (Fall 2026) lecture slides:</p>
       <ol>
-        <li>10/7, Waves I. Waves as moving energy; period, frequency, and speed; deep- and shallow-water waves.</li>
-        <li>10/9, Waves II. Wave height and steepness.</li>
-        <li>10/14, Surfing and Tsunamis. Causes of tsunamis; behavior in the open ocean and near shore.</li>
-        <li>10/16, Tides. Related reading.</li>
+        <li>Lecture 13, Waves I. Wave anatomy (<i>H</i>, <i>L</i>); period, frequency, and <i>S</i> = <i>L</i> / <i>T</i>;
+          deep-, transitional, and shallow-water waves.</li>
+        <li>Lecture 14, Waves II. Wave steepness <i>H</i>/<i>L</i>; how waves change as they approach shore.</li>
+        <li>Lecture 15, Surfing and Tsunamis. Causes of tsunamis; the open ocean vs. near shore; the depth /
+          wavelength / speed table used in Table 1 and the Knowledge Check.</li>
+        <li>Lecture 16, Tides. Tides are also shallow-water waves whose speed is set by water depth.</li>
       </ol>
-      <p class="limits"><b>Limits.</b> The drawings and bars on this page are a conceptual picture, not a
-        physical simulation. Nothing is drawn to scale, and the page does not predict real tsunami speeds,
-        heights, or flooding. It is not a warning tool.</p>
+      <p>Fig. 1 drawings are original hand sketches by the author.</p>
       <p class="top"><a href="#top">Back to top &uarr;</a></p>
     </section>
   </main>
