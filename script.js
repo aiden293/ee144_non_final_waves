@@ -32,19 +32,19 @@
       name: "an earthquake",
       floor: [[0, 360], [120, 361], [120, 346], [200, 346], [200, 362]],
       source: [160, 340],
-      text: "Movement on a fault suddenly lifts part of the seafloor, and the water above it is pushed up.",
+      text: "Movement on a fault suddenly lifts part of the seafloor, and the whole column of water above it is lifted too.",
     },
     landslide: {
       name: "a submarine landslide",
       floor: [[0, 360], [90, 361], [125, 336], [160, 344], [215, 362]],
       source: [150, 334],
-      text: "Sediment and rock suddenly slide down an underwater slope, changing the shape of the seafloor.",
+      text: "Sediment and rock suddenly slide down an underwater slope, and the moving mass pushes the water in front of it aside.",
     },
     volcano: {
       name: "a volcanic eruption",
       floor: [[0, 360], [80, 361], [138, 296], [162, 296], [220, 362]],
       source: [150, 290],
-      text: "An eruption suddenly changes the seafloor around the volcano and pushes on the water above.",
+      text: "An eruption suddenly changes the shape of the volcano and seafloor, forcing the water above and around it to move.",
     },
   };
   let cause = "earthquake";
@@ -91,30 +91,33 @@
       x: 150,
       title: "1. Generation",
       body: () =>
-        `A sudden change of the seafloor, here caused by ${CAUSES[cause].name}, disturbs the water above it. ` +
-        CAUSES[cause].text + " A tsunami starts to travel outward from the source.",
+        `A large volume of seawater is suddenly displaced, here by ${CAUSES[cause].name}. ` +
+        CAUSES[cause].text + " The disturbance reaches from the seafloor to the surface, and a tsunami " +
+        "starts to travel outward from the source.",
     },
     {
       x: 420,
       title: "2. Open ocean",
       body: () =>
         "In the open ocean the tsunami has a very long wavelength (more than 200 km), a small amplitude, " +
-        "and it travels fast. The ocean is deep, but the wavelength is so long that the depth is still less " +
-        "than L/20, so a tsunami is classified as a shallow-water wave.",
+        "and it travels fast, about as fast as a jet plane. Ships at sea barely notice it. The ocean is deep, " +
+        "but the wavelength is so long that the depth is still less than L/20, so a tsunami is classified as " +
+        "a shallow-water wave.",
     },
     {
       x: 730,
       title: "3. Approaching shore",
       body: () =>
         "As the seafloor rises and the water gets shallower, the tsunami slows down and its wavelength gets " +
-        "shorter. Its height starts to build up.",
+        "shorter. The wave's energy is now packed into less water, so its amplitude starts to build up.",
     },
     {
       x: 885,
       title: "4. At the coast",
       body: () =>
         "Near the coast the wave is slower and shorter than in the open ocean, but much taller and steeper " +
-        "(its steepness H/L has increased). The small open-ocean wave now arrives as tall, steep water.",
+        "(its steepness H/L has increased). Water can surge onto land and then withdraw, so the coast is at " +
+        "risk of flooding. This drawing shows the idea only; it does not predict how far a real tsunami would reach.",
     },
   ];
   const START_X = STAGES[0].x;
@@ -142,24 +145,16 @@
     waterEl.setAttribute("d", d + " L1000 400Z");
     surfaceEl.setAttribute("d", line);
 
-    // Height marker
+    // Amplitude marker: still water level up to the crest.
+    // (Wave height H is crest-to-trough; this single-crest drawing has
+    // no trough, so the marker is labelled A, not H.)
+    // No wavelength bracket: L is crest-to-next-crest, and there is
+    // only one crest here, so a bracket over the hump would mislead.
     const crest = SEA - w.height;
-    setLine("mk-H", xc, SEA, xc, crest);
-    const hText = $("mk-Htext");
-    hText.setAttribute("x", xc + 8);
-    hText.setAttribute("y", Math.min(SEA - w.height / 2 + 5, SEA - 4));
-
-    // Wavelength bracket (approximate width of the hump)
-    const left = Math.max(xc - 2 * w.back, 6);
-    const right = Math.min(xc + 2 * w.front, 994);
-    const yL = crest - 22;
-    setLine("mk-L", left, yL, right, yL);
-    setLine("mk-L1", left, yL - 7, left, yL + 7);
-    setLine("mk-L2", right, yL - 7, right, yL + 7);
-    const lText = $("mk-Ltext");
-    lText.setAttribute("x", (left + right) / 2);
-    lText.setAttribute("y", yL - 8);
-    lText.setAttribute("text-anchor", "middle");
+    setLine("mk-A", xc, SEA, xc, crest);
+    const aText = $("mk-Atext");
+    aText.setAttribute("x", xc + 8);
+    aText.setAttribute("y", Math.min(SEA - w.height / 2 + 5, SEA - 4));
 
     // Source pulse only during generation
     sourceEl.style.display = xc < 260 ? "" : "none";
@@ -201,7 +196,9 @@
       else b.removeAttribute("aria-current");
     });
     $("back").disabled = xc <= START_X && target <= START_X;
-    $("next").disabled = target >= END_X;
+    // During Play the target is the coast, but Next can still stop the
+    // run and go to the next stage, so only disable it when idle at the end.
+    $("next").disabled = !playing && target >= END_X;
   }
 
   function tick(t) {
@@ -242,34 +239,54 @@
     if (!rafId) rafId = requestAnimationFrame(tick);
   }
 
+  // True only after the user pauses a Play run part-way; the Play
+  // button then reads "Resume" and continues from the same spot.
+  let paused = false;
+
   function setPlaying(on) {
     playing = on;
+    if (on) paused = false;
     const btn = $("play");
     btn.setAttribute("aria-pressed", String(on));
-    btn.textContent = on ? "Pause" : xc >= END_X ? "Replay" : "Play";
+    btn.textContent = on ? "Pause" : xc >= END_X ? "Replay" : paused ? "Resume" : "Play";
   }
 
-  $("next").addEventListener("click", () => {
+  // Stop any Play run before a manual move, so the moving target of a
+  // Play run (END_X) never decides where Back or Next goes.
+  function stopPlay() {
+    if (playing) target = xc;
+    paused = false;
     setPlaying(false);
+  }
+
+  // Navigation rules (same no matter what the wave is doing):
+  //  - Next: the first stage beyond where the wave is now heading.
+  //  - Back: the nearest stage strictly behind the wave's current position.
+  // Back always moves backward and Next always moves forward, even mid-animation.
+  $("next").addEventListener("click", () => {
+    stopPlay();
     const nextStage = STAGES.find((s) => s.x > Math.max(xc, target) + 1);
     if (nextStage) moveTo(nextStage.x);
   });
 
   $("back").addEventListener("click", () => {
-    setPlaying(false);
+    stopPlay();
     const prev = [...STAGES].reverse().find((s) => s.x < xc - 1);
     moveTo(prev ? prev.x : START_X);
   });
 
   $("play").addEventListener("click", () => {
     if (playing) {
-      // Pause where the wave is.
+      // Pause where the wave is; the button becomes "Resume".
       target = xc;
+      paused = true;
       setPlaying(false);
       updateText();
       return;
     }
+    // Replay: from the coast, jump back to Generation first.
     if (xc >= END_X) moveTo(START_X);
+    // Play / Resume: continue from the current position to the coast.
     setPlaying(true);
     moveTo(END_X);
     if (reduceMotion) setPlaying(false);
@@ -277,7 +294,7 @@
 
   document.querySelectorAll("#stepper button").forEach((b) =>
     b.addEventListener("click", () => {
-      setPlaying(false);
+      stopPlay();
       moveTo(STAGES[+b.dataset.step].x);
     })
   );
